@@ -11,6 +11,9 @@ public class LunexSettings {
     public static boolean targetInfo = false;
     public static boolean armorHud = false;
     public static boolean hitParticles = false;
+    // waypoints
+    public static boolean waypointsShow = true;
+    public static boolean waypointBeam = true;
     // optimization
     public static boolean ecoParticles = false;
     public static boolean noShadows = false;

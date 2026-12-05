@@ -24,8 +24,9 @@ public class LunexMenuScreen extends Screen {
     private static final int LOGO_W = 44;
     private static final int LOGO_H = 22;
 
-    private static final String[] TAB_NAMES = {"Визуалы", "Бой", "Экран", "Оптимизация"};
-    private static final int[] TAB_COLORS = {0xFF7B3FF2, 0xFFE5483C, 0xFF27B5A6, 0xFFF29A1F};
+    private static final String[] TAB_NAMES = {"Визуалы", "Бой", "Метки", "Экран", "Оптим."};
+    private static final int[] TAB_COLORS = {0xFF7B3FF2, 0xFFE5483C, 0xFFE0489E, 0xFF27B5A6, 0xFFF29A1F};
+    private static final int TAB_COUNT = 5;
 
     private static final int ROWS = 3;
     private static final int COLS = 2;
@@ -70,13 +71,19 @@ public class LunexMenuScreen extends Screen {
         entries.add(new Entry("Траектория", 1, () -> LunexSettings.trajectory, v -> LunexSettings.trajectory = v, null));
         entries.add(new Entry("Эффект убийства", 1, () -> LunexSettings.killEffect, v -> LunexSettings.killEffect = v, null));
         entries.add(new Entry("Частицы удара", 1, () -> LunexSettings.hitParticles, v -> LunexSettings.hitParticles = v, null));
-        // tab 2: Экран
-        entries.add(new Entry("Окно 4:3", 2, null, null, () -> setRatio(4, 3)));
-        entries.add(new Entry("Окно 16:9", 2, null, null, () -> setRatio(16, 9)));
-        entries.add(new Entry("Окно 16:5", 2, null, null, () -> setRatio(16, 5)));
-        // tab 3: Оптимизация
-        entries.add(new Entry("Эко-частицы", 3, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
-        entries.add(new Entry("Без теней", 3, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
+        // tab 2: Метки
+        entries.add(new Entry("Показывать метки", 2, () -> LunexSettings.waypointsShow, v -> LunexSettings.waypointsShow = v, null));
+        entries.add(new Entry("Луч в мире", 2, () -> LunexSettings.waypointBeam, v -> LunexSettings.waypointBeam = v, null));
+        entries.add(new Entry("Метка здесь", 2, null, null, this::markHere));
+        entries.add(new Entry("Удалить последнюю", 2, null, null, this::removeLastMark));
+        entries.add(new Entry("Очистить все", 2, null, null, this::clearMarks));
+        // tab 3: Экран
+        entries.add(new Entry("Окно 4:3", 3, null, null, () -> setRatio(4, 3)));
+        entries.add(new Entry("Окно 16:9", 3, null, null, () -> setRatio(16, 9)));
+        entries.add(new Entry("Окно 16:5", 3, null, null, () -> setRatio(16, 5)));
+        // tab 4: Оптимизация
+        entries.add(new Entry("Эко-частицы", 4, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
+        entries.add(new Entry("Без теней", 4, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
     }
 
     private List<Entry> visible() {
@@ -99,7 +106,7 @@ public class LunexMenuScreen extends Screen {
         gridX = px + 8;
         tabY = py + 36;
         gridY = tabY + 28;
-        tabW = (panelW - 16 - 3 * 4) / 4;
+        tabW = (panelW - 16 - (TAB_COUNT - 1) * 4) / TAB_COUNT;
     }
 
     private static boolean inside(int mx, int my, int x, int y, int w, int h) {
@@ -107,7 +114,7 @@ public class LunexMenuScreen extends Screen {
     }
 
     private void onClick(int mx, int my) {
-        for (int t = 0; t < 4; t++) {
+        for (int t = 0; t < TAB_COUNT; t++) {
             int tx = px + 8 + t * (tabW + 4);
             if (inside(mx, my, tx, tabY + 2, tabW, 20)) {
                 tab = t;
@@ -128,6 +135,20 @@ public class LunexMenuScreen extends Screen {
                 return;
             }
         }
+    }
+
+    private void markHere() {
+        LunexWaypoints.Waypoint w = LunexWaypoints.addHere(MinecraftClient.getInstance());
+        status = w == null ? "Нет игрока" : "Метка «" + w.name + "»: " + w.x + " " + w.y + " " + w.z;
+    }
+
+    private void removeLastMark() {
+        status = LunexWaypoints.removeLast() ? "Последняя метка удалена" : "Меток нет";
+    }
+
+    private void clearMarks() {
+        LunexWaypoints.clear();
+        status = "Все метки удалены";
     }
 
     private void setRatio(int rw, int rh) {
@@ -177,11 +198,11 @@ public class LunexMenuScreen extends Screen {
         ctx.fill(px + 1, py + 1, px + panelW - 1, py + 34, 0xF0101218);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, px + 8, py + 6, 0f, 0f,
                 LOGO_W, LOGO_H, LOGO_TEX_W, LOGO_TEX_H, LOGO_TEX_W, LOGO_TEX_H);
-        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 3", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
+        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 4", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
         ctx.drawTextWithShadow(font, TAB_NAMES[tab], px + 8 + LOGO_W + 8, py + 19, 0xFFFFFFFF);
 
         // tabs
-        for (int t = 0; t < 4; t++) {
+        for (int t = 0; t < TAB_COUNT; t++) {
             int tx = px + 8 + t * (tabW + 4);
             boolean active = (t == tab);
             boolean hover = inside(mouseX, mouseY, tx, tabY + 2, tabW, 20);
@@ -251,7 +272,7 @@ public class LunexMenuScreen extends Screen {
         if (!status.isEmpty()) {
             ctx.drawTextWithShadow(font, status, px + 8, fy, 0xFFB0B0B0);
         } else {
-            ctx.drawTextWithShadow(font, "ESC - закрыть", px + 8, fy, 0xFF6F7380);
+            ctx.drawTextWithShadow(font, tab == 2 ? "Чат: /lunex mark X Y Z [имя]" : "ESC - закрыть", px + 8, fy, 0xFF6F7380);
         }
     }
 }

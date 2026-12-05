@@ -18,6 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.util.Identifier;
 
@@ -40,6 +41,9 @@ public class LunexHudClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        LunexWaypoints.load();
+        LunexCommands.register();
+
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient()) LunexFeatures.onAttack(entity);
             return ActionResult.PASS;
@@ -51,6 +55,7 @@ public class LunexHudClient implements ClientModInitializer {
             renderEffects(context);
             renderTargetInfo(context);
             renderArmor(context);
+            renderWaypoints(context);
         });
 
         // Right Shift opens the Lunex menu
@@ -160,6 +165,52 @@ public class LunexHudClient implements ClientModInitializer {
                 ctx.drawTextWithShadow(font, txt, x - 6 - font.getWidth(txt), y + 5, color);
             }
             y += 24;
+        }
+    }
+
+    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+    private static void renderWaypoints(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!LunexSettings.waypointsShow || mc.player == null || mc.options.hudHidden) return;
+        if (LunexWaypoints.LIST.isEmpty()) return;
+        TextRenderer font = mc.textRenderer;
+
+        final double px = mc.player.getX();
+        final double py = mc.player.getY();
+        final double pz = mc.player.getZ();
+        final double yaw = mc.player.getYaw();
+
+        List<LunexWaypoints.Waypoint> sorted = new ArrayList<>(LunexWaypoints.LIST);
+        sorted.sort(Comparator.comparingDouble(w ->
+                (w.x + 0.5 - px) * (w.x + 0.5 - px) + (w.z + 0.5 - pz) * (w.z + 0.5 - pz)));
+        int count = Math.min(sorted.size(), 5);
+
+        String[] lines = new String[count];
+        int[] colors = new int[count];
+        int maxW = 0;
+        for (int i = 0; i < count; i++) {
+            LunexWaypoints.Waypoint w = sorted.get(i);
+            double dx = w.x + 0.5 - px;
+            double dy = w.y - py;
+            double dz = w.z + 0.5 - pz;
+            int dist = (int) Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
+            double rel = Math.toDegrees(Math.atan2(-dx, dz)) - yaw;
+            rel = ((rel + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+            int idx = ((int) Math.round(rel / 45.0) % 8 + 8) % 8;
+            lines[i] = ARROWS[idx] + " " + w.name + "  " + dist + " м";
+            colors[i] = Math.abs(rel) < 20.0 ? 0xFF5ECF1D : VALUE;
+            maxW = Math.max(maxW, font.getWidth(lines[i]));
+        }
+
+        int w = maxW + 12;
+        int h = count * 11 + 6;
+        int x = ctx.getScaledWindowWidth() - w - 4;
+        int y = 4;
+        ctx.fill(x, y, x + w, y + h, PANEL_BG);
+        ctx.fill(x, y, x + w, y + 1, PANEL_EDGE);
+        for (int i = 0; i < count; i++) {
+            ctx.drawTextWithShadow(font, lines[i], x + 6, y + 4 + i * 11, colors[i]);
         }
     }
 

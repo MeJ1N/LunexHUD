@@ -34,6 +34,7 @@ public class LunexFeatures {
     private static final ParticleEffect LAND = new DustParticleEffect(0xFF5555, 0.6f);
     private static final ParticleEffect CRYSTAL_A = new DustParticleEffect(0xB07CFF, 1.0f);
     private static final ParticleEffect CRYSTAL_B = new DustParticleEffect(0x6FE7FF, 1.0f);
+    private static final ParticleEffect BEAM = new DustParticleEffect(0xE0489E, 1.2f);
     private static final ParticleEffect BOLT = new DustParticleEffect(0xD6E6FF, 1.4f);
 
     private static boolean addedNightVision = false;
@@ -183,6 +184,11 @@ public class LunexFeatures {
             if (b[3] <= 0) bit.remove();
         }
 
+        // ---- Waypoint beams
+        if (LunexSettings.waypointsShow && LunexSettings.waypointBeam && tickCount % 3 == 0) {
+            spawnWaypointBeams(mc, p);
+        }
+
         // ---- Projectile trajectory
         if (LunexSettings.trajectory && (!LunexSettings.ecoParticles || tickCount % 2 == 0)) {
             spawnTrajectory(mc, p);
@@ -252,6 +258,20 @@ public class LunexFeatures {
             mc.particleManager.addParticle(ParticleTypes.ELECTRIC_SPARK,
                     bx + (RNG.nextDouble() - 0.5), by + RNG.nextDouble() * 1.5, bz + (RNG.nextDouble() - 0.5),
                     (RNG.nextDouble() - 0.5) * 0.3, 0.1, (RNG.nextDouble() - 0.5) * 0.3);
+        }
+    }
+
+    // ------------------------------------------------------------------ Waypoints
+
+    private static void spawnWaypointBeams(MinecraftClient mc, ClientPlayerEntity p) {
+        double step = LunexSettings.ecoParticles ? 2.0 : 1.2;
+        for (LunexWaypoints.Waypoint w : LunexWaypoints.LIST) {
+            double dx = w.x + 0.5 - p.getX();
+            double dz = w.z + 0.5 - p.getZ();
+            if (dx * dx + dz * dz > 64.0 * 64.0) continue;
+            for (double yy = w.y; yy < w.y + 24.0; yy += step) {
+                mc.particleManager.addParticle(BEAM, w.x + 0.5, yy, w.z + 0.5, 0.0, 0.0, 0.0);
+            }
         }
     }
 
