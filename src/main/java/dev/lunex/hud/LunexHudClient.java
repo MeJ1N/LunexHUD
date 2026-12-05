@@ -10,6 +10,11 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
@@ -36,7 +41,7 @@ public class LunexHudClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            LunexFeatures.onAttack(entity);
+            if (world.isClient()) LunexFeatures.onAttack(entity);
             return ActionResult.PASS;
         });
 
@@ -44,6 +49,8 @@ public class LunexHudClient implements ClientModInitializer {
             LunexFeatures.clearFire(MinecraftClient.getInstance());
             render(context);
             renderEffects(context);
+            renderTargetInfo(context);
+            renderArmor(context);
         });
 
         // Right Shift opens the Lunex menu
@@ -93,6 +100,66 @@ public class LunexHudClient implements ClientModInitializer {
             ctx.drawTextWithShadow(font, left, x + 5, y + 2, color);
             ctx.drawTextWithShadow(font, right, x + 5 + font.getWidth(left) + 10, y + 2, VALUE);
             y += rowH + 1;
+        }
+    }
+
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+
+    private static void renderTargetInfo(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!LunexSettings.targetInfo || mc.player == null || mc.options.hudHidden) return;
+        Entity t = LunexFeatures.getInfoTarget();
+        if (!(t instanceof LivingEntity le) || le.getHealth() <= 0.0f) return;
+        TextRenderer font = mc.textRenderer;
+
+        String name = le.getName().getString();
+        float hp = le.getHealth();
+        float max = Math.max(le.getMaxHealth(), 1.0f);
+        float ratio = Math.max(0.0f, Math.min(hp / max, 1.0f));
+        String hpText = String.format("%.1f / %.0f", hp, max);
+
+        int w = Math.max(90, Math.max(font.getWidth(name), font.getWidth(hpText)) + 14);
+        int h = 32;
+        int x = (ctx.getScaledWindowWidth() - w) / 2;
+        int y = 3 + LOGO_H + 10 + 4;
+
+        int barColor = ratio > 0.6f ? 0xFF5ECF1D : (ratio > 0.3f ? 0xFFE8C21A : 0xFFE5483C);
+
+        ctx.fill(x, y, x + w, y + h, PANEL_BG);
+        ctx.fill(x, y, x + w, y + 1, PANEL_EDGE);
+        ctx.drawCenteredTextWithShadow(font, Text.literal(name), x + w / 2, y + 4, VALUE);
+        int bx = x + 6;
+        int bw = w - 12;
+        int by = y + 15;
+        ctx.fill(bx, by, bx + bw, by + 5, 0xFF14161B);
+        ctx.fill(bx, by, bx + Math.round(bw * ratio), by + 5, barColor);
+        ctx.drawCenteredTextWithShadow(font, Text.literal(hpText), x + w / 2, y + 22, LABEL);
+    }
+
+    private static void renderArmor(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!LunexSettings.armorHud || mc.player == null || mc.options.hudHidden) return;
+        TextRenderer font = mc.textRenderer;
+
+        int x = ctx.getScaledWindowWidth() - 22;
+        int y = ctx.getScaledWindowHeight() / 2 - 40;
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack s = mc.player.getEquippedStack(slot);
+            if (s.isEmpty()) continue;
+            ctx.fill(x - 2, y - 2, x + 18, y + 20, PANEL_BG);
+            ctx.drawItem(s, x, y);
+            if (s.isDamageable()) {
+                int max = Math.max(s.getMaxDamage(), 1);
+                float r = Math.max(0.0f, Math.min((max - s.getDamage()) / (float) max, 1.0f));
+                int color = r > 0.6f ? 0xFF5ECF1D : (r > 0.3f ? 0xFFE8C21A : 0xFFE5483C);
+                ctx.fill(x, y + 17, x + 16, y + 19, 0xFF000000);
+                ctx.fill(x, y + 17, x + Math.round(16 * r), y + 19, color);
+                String txt = Math.round(r * 100) + "%";
+                ctx.drawTextWithShadow(font, txt, x - 6 - font.getWidth(txt), y + 5, color);
+            }
+            y += 24;
         }
     }
 

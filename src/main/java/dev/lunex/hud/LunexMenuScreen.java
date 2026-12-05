@@ -24,10 +24,10 @@ public class LunexMenuScreen extends Screen {
     private static final int LOGO_W = 44;
     private static final int LOGO_H = 22;
 
-    private static final String[] TAB_NAMES = {"Все", "Визуалы", "Бой", "Экран"};
-    private static final int[] TAB_COLORS = {0xFF4B6BFF, 0xFF7B3FF2, 0xFFE5483C, 0xFF27B5A6};
+    private static final String[] TAB_NAMES = {"Визуалы", "Бой", "Экран", "Оптимизация"};
+    private static final int[] TAB_COLORS = {0xFF7B3FF2, 0xFFE5483C, 0xFF27B5A6, 0xFFF29A1F};
 
-    private static final int ROWS = 5;
+    private static final int ROWS = 3;
     private static final int COLS = 2;
 
     private static class Entry {
@@ -58,22 +58,32 @@ public class LunexMenuScreen extends Screen {
 
     public LunexMenuScreen() {
         super(Text.literal("Lunex Visuals"));
-        entries.add(new Entry("Панель", 1, () -> LunexSettings.showPanel, v -> LunexSettings.showPanel = v, null));
-        entries.add(new Entry("Список эффектов", 1, () -> LunexSettings.showEffects, v -> LunexSettings.showEffects = v, null));
-        entries.add(new Entry("Fullbright", 1, () -> LunexSettings.fullbright, v -> LunexSettings.fullbright = v, null));
-        entries.add(new Entry("No Fire", 1, () -> LunexSettings.noFire, v -> LunexSettings.noFire = v, null));
-        entries.add(new Entry("Target ESP", 2, () -> LunexSettings.targetEsp, v -> LunexSettings.targetEsp = v, null));
-        entries.add(new Entry("Траектория", 2, () -> LunexSettings.trajectory, v -> LunexSettings.trajectory = v, null));
-        entries.add(new Entry("Эффект убийства", 2, () -> LunexSettings.killEffect, v -> LunexSettings.killEffect = v, null));
-        entries.add(new Entry("Окно 4:3", 3, null, null, () -> setRatio(4, 3)));
-        entries.add(new Entry("Окно 16:9", 3, null, null, () -> setRatio(16, 9)));
-        entries.add(new Entry("Окно 16:5", 3, null, null, () -> setRatio(16, 5)));
+        // tab 0: Визуалы
+        entries.add(new Entry("Панель", 0, () -> LunexSettings.showPanel, v -> LunexSettings.showPanel = v, null));
+        entries.add(new Entry("Список эффектов", 0, () -> LunexSettings.showEffects, v -> LunexSettings.showEffects = v, null));
+        entries.add(new Entry("Fullbright", 0, () -> LunexSettings.fullbright, v -> LunexSettings.fullbright = v, null));
+        entries.add(new Entry("No Fire", 0, () -> LunexSettings.noFire, v -> LunexSettings.noFire = v, null));
+        entries.add(new Entry("Инфо о цели", 0, () -> LunexSettings.targetInfo, v -> LunexSettings.targetInfo = v, null));
+        entries.add(new Entry("Броня на экране", 0, () -> LunexSettings.armorHud, v -> LunexSettings.armorHud = v, null));
+        // tab 1: Бой
+        entries.add(new Entry("Target ESP", 1, () -> LunexSettings.targetEsp, v -> LunexSettings.targetEsp = v, null));
+        entries.add(new Entry("Траектория", 1, () -> LunexSettings.trajectory, v -> LunexSettings.trajectory = v, null));
+        entries.add(new Entry("Эффект убийства", 1, () -> LunexSettings.killEffect, v -> LunexSettings.killEffect = v, null));
+        entries.add(new Entry("Частицы удара", 1, () -> LunexSettings.hitParticles, v -> LunexSettings.hitParticles = v, null));
+        // tab 2: Экран
+        entries.add(new Entry("Окно 4:3", 2, null, null, () -> setRatio(4, 3)));
+        entries.add(new Entry("Окно 16:9", 2, null, null, () -> setRatio(16, 9)));
+        entries.add(new Entry("Окно 16:5", 2, null, null, () -> setRatio(16, 5)));
+        // tab 3: Оптимизация
+        entries.add(new Entry("Эко-частицы", 3, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
+        entries.add(new Entry("Без теней", 3, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
+        entries.add(new Entry("Частицы игры: мин", 3, () -> LunexSettings.minParticles, v -> LunexSettings.minParticles = v, null));
     }
 
     private List<Entry> visible() {
         List<Entry> out = new ArrayList<>();
         for (Entry e : entries) {
-            if (tab == 0 || e.cat == tab) out.add(e);
+            if (e.cat == tab) out.add(e);
         }
         return out;
     }
@@ -168,7 +178,7 @@ public class LunexMenuScreen extends Screen {
         ctx.fill(px + 1, py + 1, px + panelW - 1, py + 34, 0xF0101218);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, px + 8, py + 6, 0f, 0f,
                 LOGO_W, LOGO_H, LOGO_TEX_W, LOGO_TEX_H, LOGO_TEX_W, LOGO_TEX_H);
-        ctx.drawTextWithShadow(font, "Lunex Visuals", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
+        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 3", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
         ctx.drawTextWithShadow(font, TAB_NAMES[tab], px + 8 + LOGO_W + 8, py + 19, 0xFFFFFFFF);
 
         // tabs

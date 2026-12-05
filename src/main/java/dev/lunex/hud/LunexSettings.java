@@ -8,4 +8,11 @@ public class LunexSettings {
     public static boolean noFire = false;
     public static boolean trajectory = false;
     public static boolean killEffect = false;
+    public static boolean targetInfo = false;
+    public static boolean armorHud = false;
+    public static boolean hitParticles = false;
+    // optimization
+    public static boolean ecoParticles = false;
+    public static boolean noShadows = false;
+    public static boolean minParticles = false;
 }
