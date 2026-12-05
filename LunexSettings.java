@@ -14,5 +14,4 @@ public class LunexSettings {
     // optimization
     public static boolean ecoParticles = false;
     public static boolean noShadows = false;
-    public static boolean minParticles = false;
 }

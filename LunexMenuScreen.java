@@ -77,7 +77,6 @@ public class LunexMenuScreen extends Screen {
         // tab 3: Оптимизация
         entries.add(new Entry("Эко-частицы", 3, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
         entries.add(new Entry("Без теней", 3, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
-        entries.add(new Entry("Частицы игры: мин", 3, () -> LunexSettings.minParticles, v -> LunexSettings.minParticles = v, null));
     }
 
     private List<Entry> visible() {

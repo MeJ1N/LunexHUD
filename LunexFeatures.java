@@ -1,7 +1,6 @@
 package dev.lunex.hud;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
@@ -59,9 +58,7 @@ public class LunexFeatures {
 
     // saved game options for the optimization toggles
     private static boolean prevNoShadows = false;
-    private static boolean prevMinParticles = false;
     private static boolean savedShadows = true;
-    private static ParticlesMode savedParticles = null;
 
     /** Called when the player attacks an entity. */
     public static void onAttack(Entity e) {
@@ -100,15 +97,6 @@ public class LunexFeatures {
                 mc.options.getEntityShadows().setValue(savedShadows);
             }
             prevNoShadows = LunexSettings.noShadows;
-        }
-        if (LunexSettings.minParticles != prevMinParticles) {
-            if (LunexSettings.minParticles) {
-                savedParticles = mc.options.getParticles().getValue();
-                mc.options.getParticles().setValue(ParticlesMode.MINIMAL);
-            } else if (savedParticles != null) {
-                mc.options.getParticles().setValue(savedParticles);
-            }
-            prevMinParticles = LunexSettings.minParticles;
         }
     }
 
