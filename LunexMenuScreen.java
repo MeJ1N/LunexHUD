@@ -198,7 +198,7 @@ public class LunexMenuScreen extends Screen {
         ctx.fill(px + 1, py + 1, px + panelW - 1, py + 34, 0xF0101218);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, px + 8, py + 6, 0f, 0f,
                 LOGO_W, LOGO_H, LOGO_TEX_W, LOGO_TEX_H, LOGO_TEX_W, LOGO_TEX_H);
-        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 4", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
+        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 5", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
         ctx.drawTextWithShadow(font, TAB_NAMES[tab], px + 8 + LOGO_W + 8, py + 19, 0xFFFFFFFF);
 
         // tabs
