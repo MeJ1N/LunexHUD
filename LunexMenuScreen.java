@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class LunexMenuScreen extends Screen {
 
@@ -24,9 +25,9 @@ public class LunexMenuScreen extends Screen {
     private static final int LOGO_W = 44;
     private static final int LOGO_H = 22;
 
-    private static final String[] TAB_NAMES = {"Визуалы", "Бой", "Метки", "Экран", "Оптим."};
-    private static final int[] TAB_COLORS = {0xFF7B3FF2, 0xFFE5483C, 0xFFE0489E, 0xFF27B5A6, 0xFFF29A1F};
-    private static final int TAB_COUNT = 5;
+    private static final String[] TAB_NAMES = {"Визуалы", "Бой", "Мир", "Метки", "Экран", "Оптим."};
+    private static final int[] TAB_COLORS = {0xFF7B3FF2, 0xFFE5483C, 0xFF3FA9F5, 0xFFE0489E, 0xFF27B5A6, 0xFFF29A1F};
+    private static final int TAB_COUNT = 6;
 
     private static final int ROWS = 3;
     private static final int COLS = 2;
@@ -37,8 +38,23 @@ public class LunexMenuScreen extends Screen {
         final BooleanSupplier get;     // null for action buttons
         final Consumer<Boolean> set;
         final Runnable action;
+        final Supplier<String> label;  // optional dynamic title
+
+        Entry(Supplier<String> label, int cat, Runnable action) {
+            this.name = "";
+            this.label = label;
+            this.cat = cat;
+            this.get = null;
+            this.set = null;
+            this.action = action;
+        }
+
+        String title() {
+            return label != null ? label.get() : name;
+        }
 
         Entry(String name, int cat, BooleanSupplier get, Consumer<Boolean> set, Runnable action) {
+            this.label = null;
             this.name = name;
             this.cat = cat;
             this.get = get;
@@ -71,19 +87,25 @@ public class LunexMenuScreen extends Screen {
         entries.add(new Entry("Траектория", 1, () -> LunexSettings.trajectory, v -> LunexSettings.trajectory = v, null));
         entries.add(new Entry("Эффект убийства", 1, () -> LunexSettings.killEffect, v -> LunexSettings.killEffect = v, null));
         entries.add(new Entry("Частицы удара", 1, () -> LunexSettings.hitParticles, v -> LunexSettings.hitParticles = v, null));
-        // tab 2: Метки
-        entries.add(new Entry("Показывать метки", 2, () -> LunexSettings.waypointsShow, v -> LunexSettings.waypointsShow = v, null));
-        entries.add(new Entry("Луч в мире", 2, () -> LunexSettings.waypointBeam, v -> LunexSettings.waypointBeam = v, null));
-        entries.add(new Entry("Метка здесь", 2, null, null, this::markHere));
-        entries.add(new Entry("Удалить последнюю", 2, null, null, this::removeLastMark));
-        entries.add(new Entry("Очистить все", 2, null, null, this::clearMarks));
+        // tab 1 extra: kill style
+        entries.add(new Entry(() -> "Эффект: " + LunexFeatures.KILL_STYLES[LunexSettings.killStyle], 1,
+                () -> LunexSettings.killStyle = (LunexSettings.killStyle + 1) % LunexFeatures.KILL_STYLES.length));
+        // tab 2: Мир
+        entries.add(new Entry(() -> "Погода: " + LunexFeatures.WEATHER_NAMES[LunexSettings.weatherMode], 2,
+                () -> LunexSettings.weatherMode = (LunexSettings.weatherMode + 1) % LunexFeatures.WEATHER_NAMES.length));
+        // tab 3: Метки
+        entries.add(new Entry("Показывать метки", 3, () -> LunexSettings.waypointsShow, v -> LunexSettings.waypointsShow = v, null));
+        entries.add(new Entry("Луч в мире", 3, () -> LunexSettings.waypointBeam, v -> LunexSettings.waypointBeam = v, null));
+        entries.add(new Entry("Метка здесь", 3, null, null, this::markHere));
+        entries.add(new Entry("Удалить последнюю", 3, null, null, this::removeLastMark));
+        entries.add(new Entry("Очистить все", 3, null, null, this::clearMarks));
         // tab 3: Экран
-        entries.add(new Entry("Окно 4:3", 3, null, null, () -> setRatio(4, 3)));
-        entries.add(new Entry("Окно 16:9", 3, null, null, () -> setRatio(16, 9)));
-        entries.add(new Entry("Окно 16:5", 3, null, null, () -> setRatio(16, 5)));
+        entries.add(new Entry("Окно 4:3", 4, null, null, () -> setRatio(4, 3)));
+        entries.add(new Entry("Окно 16:9", 4, null, null, () -> setRatio(16, 9)));
+        entries.add(new Entry("Окно 16:5", 4, null, null, () -> setRatio(16, 5)));
         // tab 4: Оптимизация
-        entries.add(new Entry("Эко-частицы", 4, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
-        entries.add(new Entry("Без теней", 4, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
+        entries.add(new Entry("Эко-частицы", 5, () -> LunexSettings.ecoParticles, v -> LunexSettings.ecoParticles = v, null));
+        entries.add(new Entry("Без теней", 5, () -> LunexSettings.noShadows, v -> LunexSettings.noShadows = v, null));
     }
 
     private List<Entry> visible() {
@@ -198,7 +220,7 @@ public class LunexMenuScreen extends Screen {
         ctx.fill(px + 1, py + 1, px + panelW - 1, py + 34, 0xF0101218);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, px + 8, py + 6, 0f, 0f,
                 LOGO_W, LOGO_H, LOGO_TEX_W, LOGO_TEX_H, LOGO_TEX_W, LOGO_TEX_H);
-        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 5", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
+        ctx.drawTextWithShadow(font, "Lunex Visuals - Update 6", px + 8 + LOGO_W + 8, py + 8, 0xFFA58BFF);
         ctx.drawTextWithShadow(font, TAB_NAMES[tab], px + 8 + LOGO_W + 8, py + 19, 0xFFFFFFFF);
 
         // tabs
@@ -250,9 +272,9 @@ public class LunexMenuScreen extends Screen {
             int iy = y + (body - is) / 2;
             ctx.fill(ix, iy, ix + is, iy + is, TAB_COLORS[e.cat]);
             ctx.fill(ix, iy + is - 2, ix + is, iy + is, 0x55000000);
-            ctx.drawCenteredTextWithShadow(font, Text.literal(e.name.substring(0, 1)), ix + is / 2, iy + (is - 8) / 2, 0xFFFFFFFF);
+            ctx.drawCenteredTextWithShadow(font, Text.literal(e.title().substring(0, 1)), ix + is / 2, iy + (is - 8) / 2, 0xFFFFFFFF);
 
-            ctx.drawTextWithShadow(font, e.name, ix + is + 6, y + (body - 8) / 2, on ? 0xFFFFFFFF : 0xFFE0E0E0);
+            ctx.drawTextWithShadow(font, e.title(), ix + is + 6, y + (body - 8) / 2, on ? 0xFFFFFFFF : 0xFFE0E0E0);
 
             if (toggle) {
                 int sw = 22;
@@ -272,7 +294,7 @@ public class LunexMenuScreen extends Screen {
         if (!status.isEmpty()) {
             ctx.drawTextWithShadow(font, status, px + 8, fy, 0xFFB0B0B0);
         } else {
-            ctx.drawTextWithShadow(font, tab == 2 ? "Чат: /lunex mark X Y Z [имя]" : "ESC - закрыть", px + 8, fy, 0xFF6F7380);
+            ctx.drawTextWithShadow(font, tab == 3 ? "Чат: /lunex mark X Y Z [имя]" : "ESC - закрыть", px + 8, fy, 0xFF6F7380);
         }
     }
 }

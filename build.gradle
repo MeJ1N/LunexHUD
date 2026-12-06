@@ -31,3 +31,17 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+// Fails the build loudly if the Java sources were uploaded to the wrong place
+tasks.register('checkJavaSources') {
+    doLast {
+        def n = fileTree(dir: 'src/main/java', include: '**/*.java').files.size()
+        if (n == 0) {
+            throw new GradleException('Java files not found in src/main/java - check that the src folder was uploaded correctly')
+        }
+        println 'Java files found: ' + n
+    }
+}
+tasks.named('compileJava') {
+    dependsOn 'checkJavaSources'
+}

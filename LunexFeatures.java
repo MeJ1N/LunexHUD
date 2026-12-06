@@ -29,6 +29,9 @@ public class LunexFeatures {
 
     private static final Random RNG = new Random();
 
+    public static final String[] KILL_STYLES = {"Молния", "Души", "Фейерверк", "Тотем", "Огонь", "Сердца"};
+    public static final String[] WEATHER_NAMES = {"Авто", "Ясно", "Дождь", "Гроза"};
+
     // particle colours
     private static final ParticleEffect LINE = new DustParticleEffect(0xA58BFF, 0.4f);
     private static final ParticleEffect LAND = new DustParticleEffect(0xFF5555, 0.6f);
@@ -184,6 +187,14 @@ public class LunexFeatures {
             if (b[3] <= 0) bit.remove();
         }
 
+        // ---- Weather (client side only)
+        if (LunexSettings.weatherMode != 0) {
+            float rain = LunexSettings.weatherMode >= 2 ? 1.0f : 0.0f;
+            float thunder = LunexSettings.weatherMode == 3 ? 1.0f : 0.0f;
+            mc.world.setRainGradient(rain);
+            mc.world.setThunderGradient(thunder);
+        }
+
         // ---- Waypoint beams
         if (LunexSettings.waypointsShow && LunexSettings.waypointBeam && tickCount % 3 == 0) {
             spawnWaypointBeams(mc, p);
@@ -224,7 +235,19 @@ public class LunexFeatures {
         // victim vanishes (client side only)
         mc.world.removeEntity(e.getId(), Entity.RemovalReason.DISCARDED);
 
-        bolts.add(new double[]{x, y, z, 8});
+        int style = LunexSettings.killStyle;
+        int n = LunexSettings.ecoParticles ? 1 : 2;
+        switch (style) {
+            case 1 -> burst(mc, x, y, z, w, h, ParticleTypes.SOUL, ParticleTypes.SOUL_FIRE_FLAME, 14 * n, 0.12);
+            case 2 -> burst(mc, x, y, z, w, h, ParticleTypes.FIREWORK, ParticleTypes.END_ROD, 20 * n, 0.25);
+            case 3 -> burst(mc, x, y, z, w, h, ParticleTypes.TOTEM_OF_UNDYING, ParticleTypes.END_ROD, 20 * n, 0.3);
+            case 4 -> burst(mc, x, y, z, w, h, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE, 18 * n, 0.08);
+            case 5 -> burst(mc, x, y, z, w, h, ParticleTypes.HEART, ParticleTypes.HAPPY_VILLAGER, 10 * n, 0.1);
+            default -> {
+                bolts.add(new double[]{x, y, z, 8});
+                mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 0.8f));
+            }
+        }
 
         int poofs = LunexSettings.ecoParticles ? 10 : 24;
         for (int i = 0; i < poofs; i++) {
@@ -234,7 +257,18 @@ public class LunexFeatures {
                     z + (RNG.nextDouble() - 0.5) * w * 1.5,
                     (RNG.nextDouble() - 0.5) * 0.1, 0.05, (RNG.nextDouble() - 0.5) * 0.1);
         }
-        mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 0.8f));
+    }
+
+    private static void burst(MinecraftClient mc, double x, double y, double z, double w, double h,
+                              ParticleEffect a, ParticleEffect b, int count, double up) {
+        for (int i = 0; i < count; i++) {
+            ParticleEffect fx = (i % 2 == 0) ? a : b;
+            mc.particleManager.addParticle(fx,
+                    x + (RNG.nextDouble() - 0.5) * w * 1.5,
+                    y + RNG.nextDouble() * h,
+                    z + (RNG.nextDouble() - 0.5) * w * 1.5,
+                    (RNG.nextDouble() - 0.5) * 0.25, up * (0.5 + RNG.nextDouble()), (RNG.nextDouble() - 0.5) * 0.25);
+        }
     }
 
     private static void spawnBolt(MinecraftClient mc, double bx, double by, double bz) {

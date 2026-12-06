@@ -14,6 +14,10 @@ public class LunexSettings {
     // waypoints
     public static boolean waypointsShow = true;
     public static boolean waypointBeam = true;
+    // kill effect style (0 lightning, 1 souls, 2 fireworks, 3 totem, 4 fire, 5 hearts)
+    public static int killStyle = 0;
+    // weather (0 auto, 1 clear, 2 rain, 3 thunder)
+    public static int weatherMode = 0;
     // optimization
     public static boolean ecoParticles = false;
     public static boolean noShadows = false;
